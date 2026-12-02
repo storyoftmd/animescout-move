@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Moving your AnimeScout data…</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b10;color:#f4f1ea;font:17px system-ui,sans-serif;text-align:center;padding:24px}a{color:#ff7a3d}</style></head>
+<body><p>Moving your saved anime to <b>sot-animescout.com</b>…<br><br><a href="https://sot-animescout.com/">Continue to AnimeScout</a></p>
+<script>
+/* AnimeScout moved to sot-animescout.com. This page lives on the old address so it can read the data
+   saved there (watchlist, lists, streaks, achievements…) and send it to the new site in the link. */
+(async function () {
+  var NEW = 'https://sot-animescout.com/', r = new URLSearchParams(location.search).get('r') || '#/';
+  if (!/^#\//.test(r) || r.length > 2000) r = '#/';
+  var data = {}, payload = 'none';
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('animescout.') === 0 && k !== 'animescout.moved.v1') data[k] = localStorage.getItem(k); } } catch (e) {}
+  if (Object.keys(data).length) {
+    var json = JSON.stringify(data);
+    try {
+      var buf = new Uint8Array(await new Response(new Blob([new TextEncoder().encode(json)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+      var bin = ''; for (var j = 0; j < buf.length; j++) bin += String.fromCharCode(buf[j]);
+      payload = 'z' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { payload = 'j' + encodeURIComponent(json); }
+  }
+  location.replace(NEW + '#/moved/' + payload + '/' + encodeURIComponent(r));
+})();
+</script></body></html>
